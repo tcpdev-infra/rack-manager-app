@@ -16,6 +16,7 @@ class RackFormScreen extends StatefulWidget {
 }
 
 class _RackFormScreenState extends State<RackFormScreen> {
+  bool isLoading = false;
   final _formKey = GlobalKey<FormState>();
   final _codigoController = TextEditingController();
   final _localizacaoController = TextEditingController();
@@ -199,8 +200,11 @@ class _RackFormScreenState extends State<RackFormScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: _saveRack,
-              icon: const Icon(Icons.save),
+              onPressed: isLoading ? null : _saveRack,
+              icon: isLoading
+                  ? CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2)
+                  : Icon(Icons.save),
               label: Text(isEditing ? 'Atualizar' : 'Salvar'),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
@@ -310,36 +314,48 @@ class _RackFormScreenState extends State<RackFormScreen> {
   }
 
   void _saveRack() async {
-    if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate() || isLoading) {
       return;
     }
+    setState(() => isLoading = true);
 
     final rack = Rack(
       id: isEditing ? widget.rack!.id : null,
-      codigo: _codigoController.text,
-      localizacao: _localizacaoController.text,
+      codigo: _codigoController.text.trim(),
+      localizacao: _localizacaoController.text.trim(),
       alturaU: int.parse(_alturaUController.text),
       status: _statusSelecionado,
       fotoBase64: _fotoBase64,
     );
-
     final provider = context.read<RackProvider>();
-    bool success;
 
+    // VERIFICAR DUPLICIDADE
+    if (!isEditing && provider.racks.any((r) => r.codigo == rack.codigo)) {
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Já existe um rack com este código.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    bool success;
     if (isEditing) {
       success = await provider.updateRack(rack);
     } else {
       success = await provider.addRack(rack);
     }
 
+    setState(() => isLoading = false);
+
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            isEditing
-                ? 'Rack atualizado com sucesso!'
-                : 'Rack cadastrado com sucesso!',
-          ),
+          content: Text(isEditing
+              ? 'Rack atualizado com sucesso!'
+              : 'Rack cadastrado com sucesso!'),
           backgroundColor: Colors.green,
         ),
       );

@@ -118,99 +118,120 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
               final equipment = provider.equipments[index];
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 4),
-                child: ListTile(
-                  leading: equipment.fotoBase64 != null
-                      ? CircleAvatar(
-                          radius: 25,
-                          backgroundImage: MemoryImage(
-                            base64Decode(equipment.fotoBase64!),
-                          ),
-                        )
-                      : CircleAvatar(
-                          backgroundColor: _getColorByType(equipment.tipo),
-                          child: Icon(
-                            _getIconByType(equipment.tipo),
-                            color: Colors.white,
-                          ),
-                        ),
-                  title: Text(
-                    equipment.tipo,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Column(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (equipment.modelo != null)
-                        Text('Modelo: ${equipment.modelo}'),
-                      Text(
-                          'Posição: ${equipment.posicaoU}U (${equipment.quantidadeU}U)'),
-                      FutureBuilder(
-                        future: _getRackName(context, equipment.rackId),
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData) {
-                            return Text(
-                              'Rack: ${snapshot.data}',
-                              style: TextStyle(
-                                color: Colors.blue[700],
-                                fontWeight: FontWeight.w500,
+                      // Avatar/ícone à esquerda
+                      equipment.fotoBase64 != null
+                          ? CircleAvatar(
+                              radius: 25,
+                              backgroundImage: MemoryImage(
+                                  base64Decode(equipment.fotoBase64!)),
+                            )
+                          : CircleAvatar(
+                              backgroundColor: _getColorByType(equipment.tipo),
+                              child: Icon(
+                                _getIconByType(equipment.tipo),
+                                color: Colors.white,
                               ),
-                            );
-                          }
-                          return const SizedBox();
-                        },
+                            ),
+
+                      const SizedBox(width: 12),
+
+                      // Coluna com texto, ocupa tudo disponível
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              equipment.tipo,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (equipment.modelo != null)
+                              Text('Modelo: ${equipment.modelo}',
+                                  overflow: TextOverflow.ellipsis),
+                            Text(
+                              'Posição: ${equipment.posicaoU}U (${equipment.quantidadeU}U)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            FutureBuilder(
+                              future: _getRackName(context, equipment.rackId),
+                              builder: (context, snapshot) {
+                                if (snapshot.hasData) {
+                                  return Text(
+                                    'Rack: ${snapshot.data}',
+                                    style: TextStyle(
+                                      color: Colors.blue[700],
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+                            FutureBuilder<int>(
+                              future: _getPortCount(context, equipment.id!),
+                              builder: (context, snapshot) {
+                                if (snapshot.hasData && snapshot.data! > 0) {
+                                  return Row(
+                                    children: [
+                                      Icon(Icons.cable,
+                                          size: 14, color: Colors.purple[700]),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${snapshot.data} portas',
+                                        style: TextStyle(
+                                          color: Colors.purple[700],
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                      // Adicionar contador de portas
-                      FutureBuilder<int>(
-                        future: _getPortCount(context, equipment.id!),
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData && snapshot.data! > 0) {
-                            return Row(
-                              children: [
-                                Icon(Icons.cable,
-                                    size: 14, color: Colors.purple[700]),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${snapshot.data} portas',
-                                  style: TextStyle(
-                                    color: Colors.purple[700],
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                          return const SizedBox();
-                        },
+
+                      // Ícones de ação à direita
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.qr_code, color: Colors.teal),
+                            tooltip: 'Gerar QR Code',
+                            onPressed: () => _showQRCode(context, equipment),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.cable, color: Colors.purple),
+                            tooltip: 'Ver Portas',
+                            onPressed: () =>
+                                _navigateToPortMap(context, equipment),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            onPressed: () =>
+                                _navigateToForm(context, equipment),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () =>
+                                _confirmDelete(context, equipment.id!),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Botão QR Code (novo)
-                      IconButton(
-                        icon: const Icon(Icons.qr_code, color: Colors.teal),
-                        tooltip: 'Gerar QR Code',
-                        onPressed: () => _showQRCode(context, equipment),
-                      ),
-                      // Botão para ver portas (novo)
-                      IconButton(
-                        icon: const Icon(Icons.cable, color: Colors.purple),
-                        tooltip: 'Ver Portas',
-                        onPressed: () => _navigateToPortMap(context, equipment),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.blue),
-                        onPressed: () => _navigateToForm(context, equipment),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _confirmDelete(context, equipment.id!),
-                      ),
-                    ],
-                  ),
-                  onTap: () => _showEquipmentDetails(context, equipment),
                 ),
               );
             },

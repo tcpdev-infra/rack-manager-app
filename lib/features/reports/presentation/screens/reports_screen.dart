@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:csv/csv.dart';
-import 'dart:html' as html;
+//import 'dart:html' as html;
 import '../../../racks/presentation/providers/rack_provider.dart';
 import '../../../history/presentation/screens/history_screen.dart';
 import '../../../alerts/presentation/screens/alerts_screen.dart';
@@ -157,44 +157,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: 16,
       mainAxisSpacing: 16,
-      childAspectRatio: 1.5,
+      childAspectRatio: 1.35, // mais alto que largo
       children: [
+        _buildStatCard('Total de Racks', _stats['totalRacks'].toString(),
+            Icons.dns, Colors.blue),
+        _buildStatCard('Racks Ativos', _stats['activeRacks'].toString(),
+            Icons.check_circle, Colors.green),
+        _buildStatCard('Total de Equipamentos',
+            _stats['totalEquipments'].toString(), Icons.devices, Colors.purple),
+        _buildStatCard('Equipamentos Ativos',
+            _stats['activeEquipments'].toString(), Icons.power, Colors.orange),
+        _buildStatCard('Total de Us', _stats['totalUs'].toString(),
+            Icons.height, Colors.indigo),
         _buildStatCard(
-          'Total de Racks',
-          _stats['totalRacks'].toString(),
-          Icons.dns,
-          Colors.blue,
-        ),
-        _buildStatCard(
-          'Racks Ativos',
-          _stats['activeRacks'].toString(),
-          Icons.check_circle,
-          Colors.green,
-        ),
-        _buildStatCard(
-          'Total de Equipamentos',
-          _stats['totalEquipments'].toString(),
-          Icons.devices,
-          Colors.purple,
-        ),
-        _buildStatCard(
-          'Equipamentos Ativos',
-          _stats['activeEquipments'].toString(),
-          Icons.power,
-          Colors.orange,
-        ),
-        _buildStatCard(
-          'Total de Us',
-          _stats['totalUs'].toString(),
-          Icons.height,
-          Colors.indigo,
-        ),
-        _buildStatCard(
-          'Ocupação',
-          '${_stats['occupationPercentage'].toStringAsFixed(1)}%',
-          Icons.pie_chart,
-          Colors.red,
-        ),
+            'Ocupação',
+            '${_stats['occupationPercentage'].toStringAsFixed(1)}%',
+            Icons.pie_chart,
+            Colors.red),
       ],
     );
   }
@@ -203,29 +182,32 @@ class _ReportsScreenState extends State<ReportsScreen> {
       String label, String value, IconData icon, Color color) {
     return Card(
       elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 40, color: color),
-            const SizedBox(height: 8),
+            Icon(icon, size: 38, color: color),
+            const SizedBox(height: 10),
             Text(
               value,
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               label,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 color: Colors.grey,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -418,11 +400,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
   void _downloadCSV(List<List<dynamic>> data, String filename) {
     String csvData = const ListToCsvConverter().convert(data);
 
-    final bytes = html.Blob([csvData], 'text/csv;charset=utf-8;');
-    final url = html.Url.createObjectUrlFromBlob(bytes);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '$filename.csv')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    //  final bytes = html.Blob([csvData], 'text/csv;charset=utf-8;');
+    //  final url = html.Url.createObjectUrlFromBlob(bytes);
+    //  final anchor = html.AnchorElement(href: url)
+    //    ..setAttribute('download', '$filename.csv')
+    //    ..click();
+    //  html.Url.revokeObjectUrl(url);
   }
 }

@@ -18,6 +18,7 @@ class EquipmentFormScreen extends StatefulWidget {
 }
 
 class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
+  bool isLoading = false;
   final _formKey = GlobalKey<FormState>();
   final _fabricanteController = TextEditingController();
   final _modeloController = TextEditingController();
@@ -417,8 +418,11 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
             const SizedBox(height: 24),
 
             ElevatedButton.icon(
-              onPressed: _saveEquipment,
-              icon: const Icon(Icons.save),
+              onPressed: isLoading ? null : _saveEquipment,
+              icon: isLoading
+                  ? CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2)
+                  : Icon(Icons.save),
               label: Text(isEditing ? 'Atualizar' : 'Salvar'),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
@@ -431,10 +435,9 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
   }
 
   void _saveEquipment() async {
-    if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate() || isLoading) {
       return;
     }
-
     if (_rackSelecionado == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -444,6 +447,7 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
       );
       return;
     }
+    setState(() => isLoading = true);
 
     final equipment = Equipment(
       id: isEditing ? widget.equipment!.id : null,
@@ -461,24 +465,39 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
       status: _statusSelecionado,
       fotoBase64: _fotoBase64,
     );
-
     final provider = context.read<EquipmentProvider>();
-    bool success;
 
+    // PREVINE DUPLICIDADE PELO NÚMERO DE SÉRIE, MODELO OU RACK (ajuste conforme sua lógica)
+    if (!isEditing &&
+        provider.equipments.any((e) =>
+            e.numeroSerie == equipment.numeroSerie &&
+            e.rackId == equipment.rackId)) {
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Já existe um equipamento com este número de série neste rack.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    bool success;
     if (isEditing) {
       success = await provider.updateEquipment(equipment);
     } else {
       success = await provider.addEquipment(equipment);
     }
 
+    setState(() => isLoading = false);
+
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            isEditing
-                ? 'Equipamento atualizado com sucesso!'
-                : 'Equipamento cadastrado com sucesso!',
-          ),
+          content: Text(isEditing
+              ? 'Equipamento atualizado com sucesso!'
+              : 'Equipamento cadastrado com sucesso!'),
           backgroundColor: Colors.green,
         ),
       );

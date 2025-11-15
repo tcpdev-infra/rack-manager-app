@@ -113,37 +113,60 @@ class _RackListScreenState extends State<RackListScreen> {
               final rack = provider.racks[index];
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 4),
-                child: ListTile(
-                  leading: rack.fotoBase64 != null
-                      ? CircleAvatar(
-                          radius: 25,
-                          backgroundImage: MemoryImage(
-                            base64Decode(rack.fotoBase64!),
-                          ),
-                        )
-                      : CircleAvatar(
-                          backgroundColor: _getColorByStatus(rack.status),
-                          child: const Icon(Icons.dns, color: Colors.white),
-                        ),
-                  title: Text(
-                    rack.codigo,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(rack.localizacao),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.blue),
-                        onPressed: () => _navigateToForm(context, rack),
+                      // Foto/avatar do rack
+                      rack.fotoBase64 != null
+                          ? CircleAvatar(
+                              radius: 25,
+                              backgroundImage:
+                                  MemoryImage(base64Decode(rack.fotoBase64!)),
+                            )
+                          : CircleAvatar(
+                              backgroundColor: _getColorByStatus(rack.status),
+                              child: const Icon(Icons.dns, color: Colors.white),
+                            ),
+                      const SizedBox(width: 12),
+
+                      // Informações do rack
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              rack.codigo,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 18),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(rack.localizacao,
+                                overflow: TextOverflow.ellipsis),
+                            Text('Status: ${rack.status}',
+                                style: TextStyle(
+                                    color: _getColorByStatus(rack.status))),
+                          ],
+                        ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _confirmDelete(context, rack.id!),
+
+                      // Ícones de ação
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            onPressed: () => _navigateToForm(context, rack),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => _confirmDelete(context, rack.id!),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  onTap: () => _showRackDetails(context, rack),
                 ),
               );
             },
