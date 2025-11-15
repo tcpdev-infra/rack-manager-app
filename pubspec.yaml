@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sqflite_common_ffi_web: ^0.4.0
+  sqflite: ^2.3.0
   path: ^1.8.3
   provider: ^6.1.0
   csv: ^6.0.0

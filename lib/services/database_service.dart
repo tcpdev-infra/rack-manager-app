@@ -1,5 +1,7 @@
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:sqflite_common/sqlite_api.dart';
+import 'package:flutter/foundation.dart'; // Para detectar Web/Mobile
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
 
 class DatabaseService {
   static final DatabaseService instance = DatabaseService._init();
@@ -14,17 +16,20 @@ class DatabaseService {
   }
 
   Future<Database> _initDB(String filePath) async {
-    // REMOVA A LINHA: databaseFactory = databaseFactoryFfiWeb;
-    // E DEIXE APENAS:
-
-    return await databaseFactoryFfiWeb.openDatabase(
-      filePath,
-      options: OpenDatabaseOptions(
+    if (kIsWeb) {
+      // Se realmente quiser rodar no navegador, use uma solução como sembast_web
+      throw UnsupportedError('Banco de dados local não suportado no navegador');
+    } else {
+      // Mobile (Android/iOS)
+      final dbPath = await getDatabasesPath();
+      final path = join(dbPath, filePath);
+      return await openDatabase(
+        path,
         version: 4,
         onCreate: _createDB,
         onUpgrade: _onUpgrade,
-      ),
-    );
+      );
+    }
   }
 
   Future _createDB(Database db, int version) async {
